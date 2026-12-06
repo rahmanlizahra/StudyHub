@@ -26,9 +26,6 @@ StudyHub/
 │       ├── routes/          # API endpoint definitions
 │       ├── services/        # Reusable application and data-access logic
 │       └── utils/           # Small backend helper functions
-├── supabase/               # Database setup kept in version control
-│   ├── migrations/          # Ordered SQL schema changes
-│   └── seed/                # Optional local/demo database data
 └── docs/                   # Team decisions and project documentation
 ```
 
@@ -65,13 +62,66 @@ StudyHub/
 
 ### Database and documentation
 
-- `supabase/migrations/` — numbered SQL files that describe database changes over time.
-- `supabase/seed/` — optional SQL or data files for setting up local/demo records.
+- `server/src/config/database.js` — SQL Server connection configuration and the reusable connection pool. Credentials are read from environment variables.
 - `docs/` — supporting team documentation, such as setup instructions, architecture notes, and contribution guidance.
+- The existing `supabase/` directory contains empty placeholders and is not used by the backend.
 
 ## Notes for the team
 
-The frontend currently contains the initial React landing page. Authentication, API calls, and database connections are not implemented.
+Some frontend areas still contain demo screens and browser-only interactions. Authentication, academic lookups, profile endpoints, health checks, and the quiz API use the Express backend; SQL Server schema changes remain separate reviewable migrations and are never run automatically by the backend.
+
+## Configure the SQL Server connection
+
+The backend uses the `mssql` package with SQL Server Authentication. In SSMS, use or configure a SQL Server login with access to the already-created `StudyHub` database. The Node backend does not currently use Windows Integrated Authentication.
+
+1. Copy `server/.env.example` to `server/.env`.
+2. Set the values in `server/.env` for your SQL Server. Do not commit this file; `.env` files are ignored by Git.
+
+| Variable | Value to enter |
+| --- | --- |
+| `DB_SERVER` | SQL Server host, such as `localhost` or its network host name. |
+| `DB_PORT` | TCP port, usually `1433`. For a named instance using dynamic ports, leave this blank and set `DB_INSTANCE_NAME`. |
+| `DB_INSTANCE_NAME` | Optional instance name, such as `SQLEXPRESS`; otherwise leave blank. A fixed TCP port is generally easier to configure. |
+| `DB_NAME` | `StudyHub` |
+| `DB_USER` | The SQL Server Authentication login name you configured in SSMS. |
+| `DB_PASSWORD` | That login's password. |
+| `DB_ENCRYPT` | Usually `true`. |
+| `DB_TRUST_SERVER_CERTIFICATE` | `true` can help with a self-signed certificate on a local development server. Use `false` when the server certificate is trusted, especially in production. |
+
+The example file contains placeholders, not working credentials. Replace `DB_USER` and `DB_PASSWORD` with your own SQL Server login details. If SSMS currently connects using Windows Authentication, create/use a SQL Server Authentication login or ask your database administrator to configure one; this backend configuration does not support Windows Authentication.
+
+## Academic lookup API (Phase 1)
+
+The backend exposes read-only lookup endpoints backed by the existing SQL Server tables:
+
+| Method and path | Success response |
+| --- | --- |
+| `GET /api/universities` | `{ "data": [{ "universityId": 1, "name": "Example University" }] }` |
+| `GET /api/universities/1/faculties` | `{ "data": [{ "facultyId": 2, "universityId": 1, "name": "Computing" }] }` |
+| `GET /api/faculties/2/subjects` | `{ "data": [{ "subjectId": 3, "facultyId": 2, "name": "Databases" }] }` |
+
+The list endpoints return an empty `data` array when a valid parent has no children. IDs must be positive integers (otherwise HTTP 400); a well-formed ID for a missing university or faculty returns HTTP 404. Database failures return HTTP 500 with `{ "error": "Database request failed" }`.
+
+The frontend service functions are in `client/src/services/academic.js`. Set `VITE_API_BASE_URL=http://localhost:3000` in `client/.env` (see `.env.example`) and restart Vite after changing environment variables. The API returns database identity values as `universityId`, `facultyId`, and `subjectId`; hierarchy filters ensure children belong to the requested parent.
+
+Example requests: `GET http://localhost:3000/api/universities`, `GET http://localhost:3000/api/universities/1/faculties`, and `GET http://localhost:3000/api/faculties/2/subjects`.
+
+Start the API from the `server/` folder:
+
+```powershell
+npm install
+npm run dev
+```
+
+`GET http://localhost:3000/api/health` checks that Express is running. `GET http://localhost:3000/api/health/db` attempts a SQL Server connection and runs `SELECT 1`; it needs no tables. It returns HTTP 200 when connected or HTTP 503 when the database is unavailable, without returning connection credentials or driver details. For production, start the API with `npm start`.
+
+Run the backend tests from `server/` with `npm test`.
+
+## SQL Server quiz module
+
+Authenticated quiz endpoints use the existing `Quizzes`, `Questions`, and `QuizAttempts` tables. `GET /api/quizzes` lists all quizzes, `GET /api/quizzes/:quizId/questions` returns prompts and choices without correct answers, and `POST /api/quizzes/:quizId/attempts` accepts `{ "answers": [{ "questionId": 1, "answer": "A" }] }`. The authenticated user ID comes from the verified JWT. The server grades submissions and stores the correct-answer count, total question count, and database-generated submission time in `QuizAttempts`.
+
+Review `migrations/003_seed_quizzes.sql` and `migrations/004_seed_new_quizzes.sql` before running them. They are data-only, idempotent seeds for the existing tables; neither creates nor alters schema, and the application does not run them automatically. Set `@CreatedByUserID` to an existing user before execution. The new seed checks each subject before creating it, associates missing subjects with the matching uniquely named faculty, and stops and rolls back on missing or ambiguous prerequisites or conflicting quiz content. Run it after the academic seed has been applied and reviewed.
 
 ## Run the frontend
 

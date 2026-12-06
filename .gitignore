@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+# Uploaded PDFs are private runtime data and must never be committed
+/server/private-storage/
+
 # Build output and coverage
 dist/
 build/
@@ -22,3 +25,5 @@ pnpm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+/server/scripts/recover-local-test-account.js

@@ -1,7 +1,6 @@
 ﻿import { useEffect, useMemo, useState } from 'react';
-import { getSavedMaterials, removeMaterialBookmark, subscribeSavedMaterials } from './services/savedMaterials.js';
+import { getSavedMaterials, removeMaterialBookmark, saveMaterialBookmark, subscribeSavedMaterials } from './services/savedMaterials.js';
 import MaterialVoteControls from './components/MaterialVoteControls.jsx';
-import { getMaterialVoteState, subscribeMaterialVotes } from './services/materialVotes.js';
 import { UNIVERSITIES, universityOptionLabel } from './data/universities.js';
 import './styles/Materials.css';
 import './styles/SavedMaterials.css';
@@ -37,7 +36,7 @@ function SavedMaterialCard({ item, t, language, onRemove, onOpen }) {
     {item.isDemo && <span className="material-demo-badge">{language === 'az' ? 'Nümunə material' : 'Demo sample'}</span>}<h3><button type="button" className="material-title-link" onClick={() => onOpen?.(item)}>{language === 'az' ? item.titleAz || item.title : item.title}</button></h3><p className="material-subject">{language === 'az' ? item.subjectAz || item.subject : item.subject}</p>
     <div className="material-tags"><span>{universityOptionLabel(item.university, language)}</span><span>{year}</span><span>{item.language === 'az' ? t.az : t.en}</span></div>
     <dl className="material-details"><div><dt>{t.faculty}</dt><dd>{item.faculty || '—'}</dd></div><div><dt>{t.major}</dt><dd>{item.major || '—'}</dd></div><div><dt>{t.uploaded}</dt><dd>{date}</dd></div><div><dt>{t.rating}</dt><dd className="material-rating">★ {Number(item.rating || 0).toFixed(1)}</dd></div></dl>
-    <div className="material-card-actions"><MaterialVoteControls materialId={item.id} language={language} compact/><button type="button" className="material-details-link" onClick={() => onOpen?.(item)}>{language === 'az' ? 'Detallara bax' : 'View details'} →</button></div>
+    <div className="material-card-actions"><MaterialVoteControls materialId={item.id} language={language} compact onVoteUpdate={(voteState) => saveMaterialBookmark({ ...item, ...voteState })}/><button type="button" className="material-details-link" onClick={() => onOpen?.(item)}>{language === 'az' ? 'Detallara bax' : 'View details'} →</button></div>
   </article>;
 }
 
@@ -51,10 +50,8 @@ export default function SavedMaterialsPage({ language = 'en', onNavigate, onOpen
   const [fileType, setFileType] = useState('');
   const [sort, setSort] = useState('newest');
   const [storageError, setStorageError] = useState(false);
-  const [voteRevision, setVoteRevision] = useState(0);
 
   useEffect(() => subscribeSavedMaterials(setSaved), []);
-  useEffect(() => subscribeMaterialVotes(() => setVoteRevision((value) => value + 1)), []);
 
   const visible = useMemo(() => {
     const search = query.trim().toLocaleLowerCase(language === 'az' ? 'az' : 'en');
@@ -63,8 +60,8 @@ export default function SavedMaterialsPage({ language = 'en', onNavigate, onOpen
       && (!subject || String(item.subject || '').toLocaleLowerCase().includes(subject.toLocaleLowerCase()))
       && (!materialLanguage || item.language === materialLanguage)
       && (!fileType || String(item.fileType || '').toUpperCase() === fileType.toUpperCase()))
-      .sort((a, b) => sort === 'helpful' ? getMaterialVoteState(b.id).score - getMaterialVoteState(a.id).score : sort === 'rated' ? (b.rating || 0) - (a.rating || 0) : new Date(b.uploadedAt || 0).getTime() - new Date(a.uploadedAt || 0).getTime());
-  }, [saved, query, university, subject, materialLanguage, fileType, sort, language, voteRevision]);
+      .sort((a, b) => sort === 'helpful' ? ((b.likes || 0) - (b.dislikes || 0)) - ((a.likes || 0) - (a.dislikes || 0)) : sort === 'rated' ? (b.rating || 0) - (a.rating || 0) : new Date(b.uploadedAt || 0).getTime() - new Date(a.uploadedAt || 0).getTime());
+  }, [saved, query, university, subject, materialLanguage, fileType, sort, language]);
 
   function clearFilters() {
     setQuery(''); setUniversity(''); setSubject(''); setMaterialLanguage(''); setFileType(''); setSort('newest');

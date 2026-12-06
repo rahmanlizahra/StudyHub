@@ -1,0 +1,25 @@
+.admin-access-state{min-height:100vh;display:grid;place-items:center;background:#f7f8f5;color:#536258;font:500 13px 'DM Sans',sans-serif}
+.admin-loading{padding:16px;color:#738077;font-size:11px}
+.admin-success{margin-bottom:12px;padding:10px 12px;border-radius:5px;background:#eaf4eb;color:#47754d;font-size:10px}
+.admin-storage-error button{margin-left:8px;border:0;background:transparent;color:#8e4338;text-decoration:underline;cursor:pointer}
+.admin-heading-with-action{align-items:center}
+.admin-primary-button{min-height:38px;padding:0 14px;border:0;border-radius:4px;background:#285b45;color:#fff;font:600 10px 'DM Sans',sans-serif;cursor:pointer}
+.admin-primary-button:hover{background:#204c39}
+.admin-primary-button:disabled{opacity:.6;cursor:wait}
+.admin-no-delete-note{margin-left:10px;color:#969f98;font-size:9px;font-weight:400}
+.admin-modal-backdrop{position:fixed;inset:0;z-index:20;background:rgba(22,39,28,.42);display:grid;place-items:center;padding:20px}
+.admin-modal{position:relative;width:min(520px,100%);max-height:min(85vh,800px);overflow:auto;padding:25px;background:#fff;border:1px solid #e7ebe5;border-radius:7px;box-shadow:0 20px 60px rgba(25,45,32,.2)}
+.admin-modal h2{margin:7px 35px 16px 0;color:#304237;font:650 19px Manrope,sans-serif}
+.admin-modal-close{position:absolute;right:13px;top:11px;width:30px;height:30px;border:0;border-radius:50%;background:#f1f4ef;color:#536258;font-size:21px;cursor:pointer}
+.admin-detail-list{margin:0}.admin-detail-list>div{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:10px 0;border-top:1px solid #eff1ed;font-size:10px}.admin-detail-list dt{color:#89948c}.admin-detail-list dd{margin:0;color:#435449;overflow-wrap:anywhere}
+.admin-quiz-modal-backdrop{z-index:22}.admin-quiz-modal{width:min(760px,100%)}
+.admin-quiz-modal>label,.admin-question-fields>label,.admin-question-option-grid label{display:grid;gap:6px;color:#536258;font-size:10px;font-weight:650}
+.admin-quiz-modal>label{margin:12px 0}
+.admin-quiz-modal input,.admin-quiz-modal select,.admin-quiz-modal textarea{width:100%;min-height:38px;padding:8px 10px;border:1px solid #e1e7e0;border-radius:4px;background:#fff;color:#4e5d53;font:400 11px 'DM Sans',sans-serif}
+.admin-quiz-modal textarea{min-height:64px;resize:vertical}
+.admin-question-fields{display:grid;gap:11px;margin:15px 0;padding:14px;border:1px solid #e7ebe5;border-radius:5px}
+.admin-question-fields legend{padding:0 6px;color:#6c806f;font-size:10px;font-weight:700}
+.admin-question-option-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.admin-modal-actions{display:flex;gap:8px;margin-top:16px}
+@media(max-width:760px){.admin-heading-with-action{align-items:flex-start;gap:12px}.admin-no-delete-note{display:block;margin:5px 0 0}.admin-detail-list>div{grid-template-columns:95px 1fr}}
+@media(max-width:520px){.admin-modal{padding:21px 17px}.admin-question-option-grid{grid-template-columns:1fr}.admin-heading-with-action{flex-direction:column}}

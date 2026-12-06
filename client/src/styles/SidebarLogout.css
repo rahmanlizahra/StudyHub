@@ -1,0 +1,8 @@
+.dash-logout-button{width:100%;display:flex;align-items:center;margin-top:10px;padding:13px 11px;border:0;border-top:1px solid #edf0eb;background:transparent;color:#748078;text-align:left;font:600 10px 'DM Sans',sans-serif;cursor:pointer}
+.dash-logout-button:hover,.admin-logout-button:hover{color:#a14f43;background:#fbf6f4}
+.admin-sidebar-account{display:grid;grid-template-columns:32px 1fr;align-items:center;gap:2px 9px;margin-top:20px;padding:13px 10px;border-top:1px solid #edf0eb}
+.admin-account-avatar{grid-row:1;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#eaf0e7;color:#416448;font:700 12px Manrope,sans-serif}
+.admin-account-copy{min-width:0;display:grid;gap:3px}
+.admin-account-copy strong{overflow:hidden;color:#415147;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.admin-account-copy small{color:#8c978f;font-size:9px}
+.admin-logout-button{grid-column:1/-1;width:100%;margin-top:8px;padding:10px;border:0;border-radius:4px;background:transparent;color:#748078;text-align:left;font:600 10px 'DM Sans',sans-serif;cursor:pointer}
